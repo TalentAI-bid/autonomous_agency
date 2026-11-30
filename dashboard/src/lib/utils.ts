@@ -39,29 +39,32 @@ export function citedText(item: unknown): string {
   return String(item);
 }
 
+const numberFormat = new Intl.NumberFormat();
+
 export function formatNumber(n: number): string {
-  return new Intl.NumberFormat().format(n);
+  return numberFormat.format(n);
 }
 
+const STATUS_COLORS: Record<string, string> = {
+  discovered: 'text-ink-3 bg-bg-soft',
+  enriched: 'text-info bg-info/10',
+  scored: 'text-a-master bg-a-master/10',
+  contacted: 'text-warn-fg bg-warn/10',
+  replied: 'text-up bg-up/10',
+  qualified: 'text-up bg-up/10',
+  interview_scheduled: 'text-up bg-up/15',
+  rejected: 'text-down bg-down/10',
+  archived: 'text-ink-3 bg-bg-soft',
+  idle: 'text-ink-3 bg-bg-soft',
+  running: 'text-up bg-up/10',
+  paused: 'text-warn-fg bg-warn/10',
+  error: 'text-down bg-down/10',
+  active: 'text-up bg-up/10',
+  completed: 'text-info bg-info/10',
+  failed: 'text-down bg-down/10',
+};
+
 export function getStatusColor(status: ContactStatus | string): string {
-  const map: Record<string, string> = {
-    discovered: 'text-ink-3 bg-bg-soft',
-    enriched: 'text-info bg-info/10',
-    scored: 'text-a-master bg-a-master/10',
-    contacted: 'text-warn-fg bg-warn/10',
-    replied: 'text-up bg-up/10',
-    qualified: 'text-up bg-up/10',
-    interview_scheduled: 'text-up bg-up/15',
-    rejected: 'text-down bg-down/10',
-    archived: 'text-ink-3 bg-bg-soft',
-    idle: 'text-ink-3 bg-bg-soft',
-    running: 'text-up bg-up/10',
-    paused: 'text-warn-fg bg-warn/10',
-    error: 'text-down bg-down/10',
-    active: 'text-up bg-up/10',
-    completed: 'text-info bg-info/10',
-    failed: 'text-down bg-down/10',
-  };
-  return map[status] ?? 'text-ink-3 bg-bg-soft';
+  return STATUS_COLORS[status] ?? 'text-ink-3 bg-bg-soft';
 }
 

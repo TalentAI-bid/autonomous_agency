@@ -17,15 +17,19 @@ class WebSocketManager {
   connect(token: string): void {
     this.token = token;
     this.manualClose = false;
+    this.clearReconnectTimer();
+    // Drop any previous socket first so a repeat connect() can't leave two open.
+    if (this.ws) {
+      const old = this.ws;
+      this.ws = null;
+      old.close();
+    }
     this.openConnection();
   }
 
   disconnect(): void {
     this.manualClose = true;
-    if (this.reconnectTimer) {
-      clearTimeout(this.reconnectTimer);
-      this.reconnectTimer = null;
-    }
+    this.clearReconnectTimer();
     if (this.ws) {
       this.ws.close();
       this.ws = null;
@@ -48,21 +52,31 @@ class WebSocketManager {
     return this.ws?.readyState === WebSocket.OPEN;
   }
 
+  private clearReconnectTimer(): void {
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+  }
+
   private openConnection(): void {
     try {
-      this.ws = new WebSocket(`${WS_URL}/ws/realtime`);
+      const ws = new WebSocket(`${WS_URL}/ws/realtime`);
+      this.ws = ws;
 
-      this.ws.onopen = () => {
+      ws.onopen = () => {
+        if (this.ws !== ws) return;
         this.reconnectDelay = 1000;
         const liveToken = useAuthStore.getState().token ?? this.token;
         if (liveToken) {
           this.token = liveToken;
-          this.ws!.send(JSON.stringify({ type: 'auth', token: liveToken }));
+          ws.send(JSON.stringify({ type: 'auth', token: liveToken }));
         }
         this.dispatchInternal('ws:connected', {});
       };
 
-      this.ws.onmessage = (event) => {
+      ws.onmessage = (event) => {
+        if (this.ws !== ws) return;
         try {
           const parsed = JSON.parse(event.data as string) as AgentEvent;
           this.dispatch(parsed);
@@ -71,7 +85,9 @@ class WebSocketManager {
         }
       };
 
-      this.ws.onclose = (ev) => {
+      ws.onclose = (ev) => {
+        // A replaced socket closing late must not clobber the current one or trigger a reconnect.
+        if (this.ws !== ws) return;
         this.ws = null;
         this.dispatchInternal('ws:disconnected', {});
         // 4001 = server rejected our token. Reconnecting in a tight loop just
@@ -87,16 +103,16 @@ class WebSocketManager {
         }
       };
 
-      this.ws.onerror = () => {
-        this.ws?.close();
-      };
+      ws.onerror = () => ws.close();
     } catch {
       this.scheduleReconnect();
     }
   }
 
   private scheduleReconnect(): void {
+    if (this.reconnectTimer) return;
     this.reconnectTimer = setTimeout(() => {
+      this.reconnectTimer = null;
       this.reconnectDelay = Math.min(this.reconnectDelay * 2, MAX_RECONNECT_DELAY);
       this.openConnection();
     }, this.reconnectDelay);

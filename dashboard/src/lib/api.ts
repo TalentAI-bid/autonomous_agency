@@ -38,10 +38,11 @@ axiosInstance.interceptors.response.use(
   },
 );
 
-// Generic API helpers
+// Generic API helpers: every endpoint wraps its payload as { data }, so unwrap it in one place.
+const unwrap = <T>(res: AxiosResponse<ApiResponse<T>>): T => res.data.data;
+
 export async function apiGet<T>(url: string, params?: Record<string, unknown>): Promise<T> {
-  const res: AxiosResponse<ApiResponse<T>> = await axiosInstance.get(url, { params });
-  return res.data.data;
+  return unwrap(await axiosInstance.get<ApiResponse<T>>(url, { params }));
 }
 
 export async function apiGetPaginated<T>(url: string, params?: Record<string, unknown>): Promise<PaginatedResponse<T>> {
@@ -50,30 +51,25 @@ export async function apiGetPaginated<T>(url: string, params?: Record<string, un
 }
 
 export async function apiPost<T>(url: string, data?: unknown): Promise<T> {
-  const res: AxiosResponse<ApiResponse<T>> = await axiosInstance.post(url, data);
-  return res.data.data;
+  return unwrap(await axiosInstance.post<ApiResponse<T>>(url, data));
 }
 
 export async function apiPatch<T>(url: string, data?: unknown): Promise<T> {
-  const res: AxiosResponse<ApiResponse<T>> = await axiosInstance.patch(url, data);
-  return res.data.data;
+  return unwrap(await axiosInstance.patch<ApiResponse<T>>(url, data));
 }
 
 export async function apiPut<T>(url: string, data?: unknown): Promise<T> {
-  const res: AxiosResponse<ApiResponse<T>> = await axiosInstance.put(url, data);
-  return res.data.data;
+  return unwrap(await axiosInstance.put<ApiResponse<T>>(url, data));
 }
 
 export async function apiDelete<T>(url: string): Promise<T> {
-  const res: AxiosResponse<ApiResponse<T>> = await axiosInstance.delete(url);
-  return res.data.data;
+  return unwrap(await axiosInstance.delete<ApiResponse<T>>(url));
 }
 
 export async function apiUpload<T>(url: string, formData: FormData): Promise<T> {
-  const res: AxiosResponse<ApiResponse<T>> = await axiosInstance.post(url, formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  });
-  return res.data.data;
+  return unwrap(
+    await axiosInstance.post<ApiResponse<T>>(url, formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  );
 }
 
 export default axiosInstance;

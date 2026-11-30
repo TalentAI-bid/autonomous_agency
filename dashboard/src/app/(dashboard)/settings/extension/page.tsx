@@ -22,6 +22,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
 import { apiGet, apiPost } from '@/lib/api';
 import { ago } from '@/hooks/use-home';
+import { STALE } from '@/lib/query';
 
 type ExtensionStatus = {
   hasKey: boolean;
@@ -110,7 +111,7 @@ export default function ExtensionSettingsPage() {
     queryFn: () => apiGet<LatestRelease>('/extension/latest/info'),
     // Don't hammer a 503 if no release has been cut yet.
     retry: false,
-    staleTime: 60_000,
+    staleTime: STALE.static,
   });
 
   const revoke = useMutation({

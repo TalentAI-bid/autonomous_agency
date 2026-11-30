@@ -12,6 +12,7 @@ import { UploadZone } from '@/components/documents/upload-zone';
 import { formatDate } from '@/lib/utils';
 import { FileText, Upload } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { STALE } from '@/lib/query';
 
 export default function DocumentsPage() {
   const qc = useQueryClient();
@@ -23,7 +24,7 @@ export default function DocumentsPage() {
   const { data: res, isLoading } = useQuery({
     queryKey: ['documents'],
     queryFn: () => apiGet<PaginatedResponse<Document>>('/documents'),
-    staleTime: 30000,
+    staleTime: STALE.long,
   });
 
   const documents = (res?.data as unknown as Document[]) ?? [];

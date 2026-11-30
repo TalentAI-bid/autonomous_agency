@@ -3,6 +3,7 @@
 import { useQueries } from '@tanstack/react-query';
 import { apiGet } from '@/lib/api';
 import { useAgents } from '@/hooks/use-agents';
+import { STALE } from '@/lib/query';
 
 /** Top-bar subtitle for /agents, e.g. "3 agents · all paused · 304 leads between them". */
 export function AgentsSubtitle() {
@@ -12,7 +13,7 @@ export function AgentsSubtitle() {
     queries: list.map((a) => ({
       queryKey: ['agents', a.id, 'stats'],
       queryFn: () => apiGet<{ totalContacts: number; byStatus: Record<string, number>; avgScore: number | null }>(`/master-agents/${a.id}/stats`),
-      staleTime: 15000,
+      staleTime: STALE.normal,
     })),
   });
 

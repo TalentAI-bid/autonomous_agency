@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Toaster } from '@/components/ui/toaster';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
+import { STALE } from '@/lib/query';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -11,7 +12,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       new QueryClient({
         defaultOptions: {
           queries: {
-            staleTime: 30000,
+            staleTime: STALE.long,
             retry: 1,
             refetchOnWindowFocus: false,
           },

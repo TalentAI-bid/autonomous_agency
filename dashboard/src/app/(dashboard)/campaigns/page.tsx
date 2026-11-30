@@ -8,12 +8,13 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDate } from '@/lib/utils';
 import { Megaphone } from 'lucide-react';
+import { STALE } from '@/lib/query';
 
 export default function CampaignsPage() {
   const { data: res, isLoading } = useQuery({
     queryKey: ['campaigns'],
     queryFn: () => apiGet<PaginatedResponse<Campaign>>('/campaigns'),
-    staleTime: 30000,
+    staleTime: STALE.long,
   });
 
   const campaigns = (res?.data as unknown as Campaign[]) ?? [];
